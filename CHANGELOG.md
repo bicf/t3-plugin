@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-11-29
+
 ### Fixed
 
 - A new thread in the IDE window of a Git worktree works in the folder and on the branch of that worktree: its draft shows "Current worktree". Before, the thread worked in the main folder of the project.
@@ -89,7 +91,8 @@
 - The message box of the user has no plugin buttons: they never cover the text.
 - The hover styles of T3 work in the IDE browser. Before, the browser reported no mouse, so the action row under a message of the user showed only with the focus in the message, and rows and buttons had no hover color. The `matchMedia` of the page gives the same answer, so T3 reports a hover device to its tool views.
 
-[Unreleased]: https://github.com/bicf/t3-plugin/compare/0.3.4...HEAD
+[Unreleased]: https://github.com/bicf/t3-plugin/compare/0.3.5...HEAD
+[0.3.5]: https://github.com/bicf/t3-plugin/compare/0.3.4...0.3.5
 [0.3.4]: https://github.com/bicf/t3-plugin/compare/0.3.3...0.3.4
 [0.3.3]: https://github.com/bicf/t3-plugin/compare/0.3.2...0.3.3
 [0.3.2]: https://github.com/bicf/t3-plugin/compare/0.3.1...0.3.2
