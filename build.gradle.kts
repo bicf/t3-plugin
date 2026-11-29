@@ -24,6 +24,10 @@ dependencies {
 
         testFramework(TestFrameworkType.Platform)
         testBundledPlugins("com.intellij.modules.ultimate")
+
+        // signPlugin (release.yml): a fixed version of the Marketplace ZIP Signer. Without it, the release of 0.3.4
+        // failed with "No Marketplace ZIP Signer executable found".
+        zipSigner("0.1.45")
     }
 }
 

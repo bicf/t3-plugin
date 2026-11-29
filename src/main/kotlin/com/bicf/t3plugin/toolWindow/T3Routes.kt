@@ -35,7 +35,12 @@ object T3Routes {
      */
     data class TabPage(val kind: PageKind, val key: String) {
         val isSettings: Boolean get() = key == "page:settings"
+
+        /** The `<id>` segment of a draft page `/draft/<id>`, as the browser escapes it; null for another page. */
+        val draftId: String? get() = if (kind == PageKind.DRAFT) key.removePrefix(DRAFT_KEY) else null
     }
+
+    private const val DRAFT_KEY = "draft:"
 
     /**
      * The tab page of [pathname]: a thread, a draft (`/draft/<id>`) or an app page of T3 0.1.9 ([APP_PAGES]).
@@ -49,7 +54,7 @@ object T3Routes {
         val segments = path.trim('/').split('/')
         val first = segments[0]
         return when (first) {
-            "draft" -> segments.getOrNull(1)?.takeIf(::isSafeSegment)?.let { TabPage(PageKind.DRAFT, "draft:$it") }
+            "draft" -> segments.getOrNull(1)?.takeIf(::isSafeSegment)?.let { TabPage(PageKind.DRAFT, "$DRAFT_KEY$it") }
             in APP_PAGES -> TabPage(PageKind.PAGE, "page:$first")
             else -> null
         }
