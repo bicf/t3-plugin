@@ -46,6 +46,10 @@ import java.util.concurrent.TimeUnit
  *     its worktree when that window is open, otherwise the window of its project. When that window is not open, the
  *     IDE opens it. A page without a known project, or of a folder that does not exist, opens in the window of the
  *     sidebar.
+ *   - Exception: in the window of a linked Git worktree of the project (see [T3Worktrees]), a page that goes to the
+ *     window of the project opens in this window when the window of the project is not open. Example: the IDE
+ *     replaced the window of the project with the window of the worktree; a new thread does not open the window of
+ *     the project again.
  * - "Open the worktree of a new thread in an IDE window" (Settings): when a thread of the user gets a T3 worktree
  *   (see [T3ShellModel]), the worktree opens in a new IDE window as a Git worktree of the project (with the Git plugin,
  *   as "Open" in the "Worktrees" tab of the Git tool window), and the thread opens there in an editor tab. The tab of the
@@ -108,8 +112,7 @@ class T3ProjectWindows {
             T3Routes.PageKind.PAGE -> return null
         }
         val root = synchronized(model) { model.projectRoot(projectId) } ?: return null
-        val target = worktree?.takeIf { openProject(it) != null } ?: root
-        if (sameFolder(target, base)) return null
+        val target = windowFolder(base, root, worktree) { openProject(it) != null } ?: return null
         return folder(target)?.takeIf { Files.isDirectory(it) }
     }
 
@@ -257,6 +260,21 @@ class T3ProjectWindows {
             } catch (e: InvalidPathException) {
                 false
             }
+        }
+
+        /**
+         * The folder of the IDE window for a page of the T3 project [root], from the window of [base]; null for the
+         * window of [base]. [worktree] is the T3 worktree of the page. [isOpen] is true for a folder with an IDE window.
+         * - The folder is [worktree] when its window is open, otherwise [root].
+         * - The window of a linked Git worktree of [root] shows the page itself when the window of [root] is not open.
+         */
+        internal fun windowFolder(base: String, root: String, worktree: String?, isOpen: (String) -> Boolean): String? {
+            val target = worktree?.takeIf(isOpen) ?: root
+            if (sameFolder(target, base)) return null
+            if (target == root && !isOpen(root) && T3Worktrees.mainFolder(base)?.let { sameFolder(it.toString(), root) } == true) {
+                return null
+            }
+            return target
         }
 
         /** True when the sidebar must report its projects and threads: a local server and one of the 2 settings. */

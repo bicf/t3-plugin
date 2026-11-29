@@ -160,6 +160,23 @@ class T3ShellModelAndWorktreesTest {
     }
 
     @Test
+    fun `the window of a linked worktree shows the pages of its project when the project window is closed`() {
+        val worktree = worktree(tmp.root.toPath().resolve("demo-feature")).toString()
+        val plain = tmp.root.toPath().resolve("plain").also { Files.createDirectories(it) }.toString()
+        val none = { _: String -> false }
+        // Issue #21: the IDE replaced the window of /work/demo with the window of the worktree.
+        assertNull(T3ProjectWindows.windowFolder(worktree, "/work/demo", null, none))
+        assertNull(T3ProjectWindows.windowFolder(worktree, "/work/demo", "/wt/closed", none))
+        // The window of the project is open, or the page has an open T3 worktree window, or another project.
+        assertEquals("/work/demo", T3ProjectWindows.windowFolder(worktree, "/work/demo", null) { it == "/work/demo" })
+        assertEquals("/wt/a", T3ProjectWindows.windowFolder(worktree, "/work/demo", "/wt/a") { it == "/wt/a" })
+        assertEquals("/work/other", T3ProjectWindows.windowFolder(worktree, "/work/other", null, none))
+        // A window that is not a worktree of the project opens the window of the project, as before.
+        assertEquals("/work/demo", T3ProjectWindows.windowFolder(plain, "/work/demo", null, none))
+        assertNull(T3ProjectWindows.windowFolder("/work/demo", "/work/demo", null, none))
+    }
+
+    @Test
     fun `2 paths of one folder are the same folder`() {
         assumeFalse("Symlinks need a POSIX file system.", SystemInfo.isWindows)
         val real = tmp.root.toPath().resolve("real").also { Files.createDirectories(it) }
