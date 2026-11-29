@@ -53,6 +53,8 @@ class T3RouteWatchTest {
         assertEquals(T3Routes.TabPage(T3Routes.PageKind.THREAD, "thread:$env/mcp:1c76"), thread)
         assertEquals(thread, T3Routes.tabPage("/$env/mcp:1c76"))
         assertEquals(T3Routes.TabPage(T3Routes.PageKind.DRAFT, "draft:c319"), T3Routes.tabPage("/draft/c319"))
+        assertEquals("c319", T3Routes.tabPage("/draft/c319")?.draftId)
+        assertNull(thread?.draftId)
         val settings = T3Routes.tabPage("/settings/general")
         assertEquals(T3Routes.TabPage(T3Routes.PageKind.PAGE, "page:settings"), settings)
         assertEquals(settings, T3Routes.tabPage("/settings/appearance?x=1"))

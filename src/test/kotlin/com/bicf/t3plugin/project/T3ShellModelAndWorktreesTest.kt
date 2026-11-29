@@ -177,6 +177,36 @@ class T3ShellModelAndWorktreesTest {
     }
 
     @Test
+    fun `a linked worktree of a project is a folder whose main folder is the project, not the project itself`() {
+        val worktree = worktree(tmp.root.toPath().resolve("demo-feature")).toString()
+        val plain = tmp.root.toPath().resolve("plain").also { Files.createDirectories(it) }.toString()
+        assertTrue(T3ProjectWindows.isLinkedWorktree(worktree, "/work/demo"))
+        assertFalse(T3ProjectWindows.isLinkedWorktree(worktree, "/work/other"))
+        assertFalse(T3ProjectWindows.isLinkedWorktree(plain, "/work/demo"))
+        assertFalse(T3ProjectWindows.isLinkedWorktree("/work/demo", "/work/demo"))
+    }
+
+    @Test
+    fun `reads the branch of a linked worktree`() {
+        val main = tmp.root.toPath().resolve("main")
+        fun linked(name: String, head: String): Path {
+            val gitDir = Files.createDirectories(main.resolve(".git").resolve("worktrees").resolve(name))
+            Files.writeString(gitDir.resolve("HEAD"), head)
+            return Files.createDirectories(tmp.root.toPath().resolve(name)).also {
+                Files.writeString(it.resolve(".git"), "gitdir: $gitDir\n")
+            }
+        }
+        assertEquals("feature/login", T3Worktrees.branch(linked("login", "ref: refs/heads/feature/login\n")))
+        assertNull(T3Worktrees.branch(linked("detached", "3f2a9c41d0b7e8a6c5d4e3f2a1b0c9d8e7f6a5b4\n")))
+        assertNull(T3Worktrees.branch(main))
+        assertNull(T3Worktrees.branch(tmp.root.toPath().resolve("missing")))
+        assertNull(T3Worktrees.branch(worktree(tmp.root.toPath().resolve("no-head"))))
+        assertEquals("main", T3Worktrees.branchOf("ref: refs/heads/main"))
+        assertNull(T3Worktrees.branchOf("ref: refs/remotes/origin/main"))
+        assertNull(T3Worktrees.branchOf("ref: refs/heads/"))
+    }
+
+    @Test
     fun `2 paths of one folder are the same folder`() {
         assumeFalse("Symlinks need a POSIX file system.", SystemInfo.isWindows)
         val real = tmp.root.toPath().resolve("real").also { Files.createDirectories(it) }

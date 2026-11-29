@@ -130,6 +130,17 @@ class T3ProjectWindows {
     }
 
     /**
+     * The folder of the window of [project] when it is a linked Git worktree of the T3 project [projectId], otherwise
+     * null (also for a project that the sidebar did not report). A new draft of that project in this window gets this
+     * worktree (see [com.bicf.t3plugin.toolWindow.T3DraftWorktree]).
+     */
+    fun projectWorktree(project: Project, projectId: String): Path? {
+        val base = project.basePath ?: return null
+        val root = synchronized(model) { model.projectRoot(projectId) } ?: return null
+        return if (isLinkedWorktree(base, root)) folder(base) else null
+    }
+
+    /**
      * True when the thread [threadId] belongs to the window of its T3 worktree, and that window is not [project].
      * A tab of [project] that becomes the tab of this thread closes (see [T3PageTabs.changePath]).
      */
@@ -271,11 +282,13 @@ class T3ProjectWindows {
         internal fun windowFolder(base: String, root: String, worktree: String?, isOpen: (String) -> Boolean): String? {
             val target = worktree?.takeIf(isOpen) ?: root
             if (sameFolder(target, base)) return null
-            if (target == root && !isOpen(root) && T3Worktrees.mainFolder(base)?.let { sameFolder(it.toString(), root) } == true) {
-                return null
-            }
+            if (target == root && !isOpen(root) && isLinkedWorktree(base, root)) return null
             return target
         }
+
+        /** True when [base] is a linked Git worktree of the main folder [root] (see [T3Worktrees]), not [root] itself. */
+        internal fun isLinkedWorktree(base: String, root: String): Boolean =
+            !sameFolder(base, root) && T3Worktrees.mainFolder(base)?.let { sameFolder(it.toString(), root) } == true
 
         /** True when the sidebar must report its projects and threads: a local server and one of the 2 settings. */
         fun watchEnabled(remote: Boolean): Boolean {

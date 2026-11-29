@@ -156,6 +156,9 @@ internal class T3BrowserPanel(
     private var initialTab: String? = null
     private var job: Job? = null
 
+    /** The drafts of this editor tab that got, or tried to get, the worktree of the window (see [T3DraftWorktree]). */
+    private val worktreeDrafts = HashSet<String>()
+
     /**
      * True while the browser of an editor tab is on screen: the page may send the "thread visited" command
      * (see [T3VisitGate]). Only an editor tab sets it; for the other targets it stays false. The CEF threads read it.
@@ -567,6 +570,7 @@ internal class T3BrowserPanel(
         val path = route.path
         val page = T3Routes.tabPage(path) ?: return
         val own = file.page
+        if (own.kind == T3Routes.PageKind.DRAFT && page.key == own.key) giveDraftWorktree(own, route)
         when {
             page.key == own.key -> tabs.changePath(file, path)
             own.kind == T3Routes.PageKind.DRAFT && page.kind == T3Routes.PageKind.THREAD -> tabs.changePath(file, path)
@@ -580,6 +584,20 @@ internal class T3BrowserPanel(
                 execute(T3RouteWatch.backScript(file.pagePath))
             }
         }
+    }
+
+    /**
+     * The draft [draft] of this tab gets the Git worktree of the IDE window, when the window is a linked worktree of the
+     * T3 project of the draft and the saved draft has no worktree (see [T3DraftWorktree]). One attempt per draft.
+     */
+    private fun giveDraftWorktree(draft: T3Routes.TabPage, route: T3RouteWatch.Route) {
+        if (remote || route.draftWorktree != null) return
+        val draftId = draft.draftId ?: return
+        val projectId = route.draftProjectId ?: return
+        if (draft.key in worktreeDrafts) return
+        val folder = service<T3ProjectWindows>().projectWorktree(project, projectId) ?: return
+        worktreeDrafts += draft.key
+        execute(T3DraftWorktree.script(draftId, folder.toString(), T3Worktrees.branch(folder)))
     }
 
     /**

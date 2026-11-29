@@ -23,6 +23,7 @@ import java.time.Duration
 object T3Worktrees {
 
     private const val GITDIR = "gitdir:"
+    private const val HEADS = "ref: refs/heads/"
 
     /** The main folder of the repository when [path] is a linked Git worktree, otherwise null. Reads the `.git` file. */
     fun mainFolder(path: Path): Path? {
@@ -57,12 +58,37 @@ object T3Worktrees {
     }
 
     /**
+     * The branch of the linked Git worktree [path]: the `HEAD` file `ref: refs/heads/<branch>` of its folder
+     * `<main>/.git/worktrees/<name>`. Null for a folder that is not a worktree, and for a detached `HEAD`.
+     */
+    fun branch(path: Path): String? {
+        val folder = path.toAbsolutePath().normalize()
+        return try {
+            val git = folder.resolve(".git")
+            if (!Files.isRegularFile(git)) return null
+            val gitDir = gitDirOf(Files.readString(git), folder) ?: return null
+            if (mainFolderOfGitDir(gitDir) == null) return null
+            branchOf(Files.readString(gitDir.resolve("HEAD")))
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    /** `<branch>` from the text of a `HEAD` file `ref: refs/heads/<branch>`, or null (a detached `HEAD`). */
+    internal fun branchOf(head: String): String? =
+        head.trim().takeIf { it.startsWith(HEADS) }?.removePrefix(HEADS)?.takeIf { it.isNotBlank() }
+
+    /**
      * `<main>` from the text of a `.git` file `gitdir: <main>/.git/worktrees/<name>`, or null.
      * [folder] is the worktree folder, for a relative `gitdir`.
      */
-    internal fun mainFolderOf(gitFile: String, folder: Path? = null): Path? {
+    internal fun mainFolderOf(gitFile: String, folder: Path? = null): Path? =
+        gitDirOf(gitFile, folder)?.let(::mainFolderOfGitDir)
+
+    /** The folder of the `gitdir:` line of a `.git` file, or null. [folder] is the worktree folder, for a relative path. */
+    private fun gitDirOf(gitFile: String, folder: Path?): Path? {
         val line = gitFile.lineSequence().map(String::trim).firstOrNull { it.startsWith(GITDIR) } ?: return null
-        val gitDir = try {
+        return try {
             val value = Path.of(line.removePrefix(GITDIR).trim())
             when {
                 value.isAbsolute -> value
@@ -70,8 +96,12 @@ object T3Worktrees {
                 else -> return null
             }.normalize()
         } catch (e: InvalidPathException) {
-            return null
+            null
         }
+    }
+
+    /** `<main>` for a git folder `<main>/.git/worktrees/<name>`, or null. */
+    private fun mainFolderOfGitDir(gitDir: Path): Path? {
         val worktrees = gitDir.parent ?: return null
         val dotGit = worktrees.parent ?: return null
         if (worktrees.fileName?.toString() != "worktrees" || dotGit.fileName?.toString() != ".git") return null
