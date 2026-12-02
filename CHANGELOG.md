@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- With a local server, the T3 sidebar in the IDE orders and groups the projects and threads as in the T3 desktop app. The T3 pages in the IDE get the sidebar settings of the desktop app: "Working section", the sort order of projects and threads, and the project grouping. A change of one of these settings in the IDE stays until the same setting changes in the desktop app.
+
 ## [0.3.6] - 2026-12-02
 
 ### Fixed
