@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- With a local server, a drag of a thread in the T3 sidebar reorders the active threads, as in the T3 desktop app. The T3 pages in the IDE get the "Working section" setting of the desktop app; before, they used the T3 default (on), and with the working section on T3 orders the active threads by time. A change of the setting in the IDE stays until the setting changes in the desktop app.
+
 ## [0.3.5] - 2026-11-29
 
 ### Fixed

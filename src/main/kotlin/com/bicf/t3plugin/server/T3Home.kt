@@ -28,6 +28,10 @@ data class T3Home(val dir: Path) {
     val settingsFile: Path
         get() = dir.resolve("userdata").resolve("settings.json")
 
+    /** The client settings of the T3 desktop app. A browser keeps its client settings in `localStorage`. */
+    val clientSettingsFile: Path
+        get() = dir.resolve("userdata").resolve("client-settings.json")
+
     /**
      * The directory of the Git worktrees that T3 creates for its threads: the T3 setting `worktreesDirectory`
      * ("Worktree location"), or `<home>/worktrees` when the setting is empty, missing or not valid. Reads the settings.

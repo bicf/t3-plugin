@@ -98,6 +98,8 @@ import javax.swing.JPanel
  *   sends it.
  * - A conversation scrolled up shows a "Scroll to end" button, also when T3 shows none (see [T3ScrollToEnd]).
  * - Tool window with editor tabs: the sidebar marks the thread of the last selected T3 tab (see [T3SidebarMark]).
+ * - Local server: the pages get the "Working section" setting of the T3 desktop app, so a drag reorders the active
+ *   threads as in the desktop app (see [T3DesktopSettings]).
  * - Tool window, local server: the sidebar reports its projects and threads (see [T3ShellWatch]). A new T3 project and
  *   the worktree of a new thread open in new IDE windows, and a thread or a draft of another project opens in the IDE
  *   window of its folder (see [T3ProjectWindows]).
@@ -727,7 +729,8 @@ internal class T3BrowserPanel(
     }
 
     /**
-     * Installs the layout, the visit gate and the IDE bridge before the scripts of the page run. Reasons: the T3 client keeps the `send`
+     * Installs the desktop "Working section" setting (local server, see [T3DesktopSettings]), the layout, the visit gate
+     * and the IDE bridge before the scripts of the page run. Reasons: the T3 client keeps the `send`
      * function of its WebSocket when it creates the socket, so a patch of `WebSocket.prototype.send` after the page load
      * never sees an RPC message (verified with runIde); T3 reads its media query for the sidebar when it starts.
      * Runs on a CEF thread; [layout] and [ideFeatures] read only the target, settings and [remote].
@@ -736,6 +739,7 @@ internal class T3BrowserPanel(
         val serverOrigin = origin ?: return
         if (!url.startsWith("$serverOrigin/") || url.startsWith(serverOrigin + T3Session.PATH)) return
         if (url.startsWith("$serverOrigin/pair")) return
+        if (!remote) T3DesktopSettings.workingShelf(T3Home.detect())?.let { execute(T3DesktopSettings.script(it)) }
         layout?.let { execute(T3Layout.earlyScript(it)) }
         if (navigator && T3ProjectWindows.watchEnabled(remote)) {
             execute(T3ShellWatch.script { expression -> pageQuery.inject(expression) })
