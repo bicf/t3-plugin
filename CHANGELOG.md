@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-02
+
 ### Fixed
 
 - With a local server, a drag of a thread in the T3 sidebar reorders the active threads, as in the T3 desktop app. The T3 pages in the IDE get the "Working section" setting of the desktop app; before, they used the T3 default (on), and with the working section on T3 orders the active threads by time. A change of the setting in the IDE stays until the setting changes in the desktop app.
@@ -95,7 +97,8 @@
 - The message box of the user has no plugin buttons: they never cover the text.
 - The hover styles of T3 work in the IDE browser. Before, the browser reported no mouse, so the action row under a message of the user showed only with the focus in the message, and rows and buttons had no hover color. The `matchMedia` of the page gives the same answer, so T3 reports a hover device to its tool views.
 
-[Unreleased]: https://github.com/bicf/t3-plugin/compare/0.3.5...HEAD
+[Unreleased]: https://github.com/bicf/t3-plugin/compare/0.3.6...HEAD
+[0.3.6]: https://github.com/bicf/t3-plugin/compare/0.3.5...0.3.6
 [0.3.5]: https://github.com/bicf/t3-plugin/compare/0.3.4...0.3.5
 [0.3.4]: https://github.com/bicf/t3-plugin/compare/0.3.3...0.3.4
 [0.3.3]: https://github.com/bicf/t3-plugin/compare/0.3.2...0.3.3
