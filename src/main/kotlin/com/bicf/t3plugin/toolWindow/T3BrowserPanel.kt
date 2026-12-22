@@ -49,9 +49,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
+import org.cef.callback.CefMediaAccessCallback
 import org.cef.handler.CefLifeSpanHandlerAdapter
 import org.cef.handler.CefLoadHandler
 import org.cef.handler.CefLoadHandlerAdapter
+import org.cef.handler.CefPermissionHandler
 import org.cef.handler.CefRequestHandlerAdapter
 import org.cef.network.CefRequest
 import java.awt.CardLayout
@@ -86,6 +88,8 @@ import javax.swing.JPanel
  * - Remote server (Settings): the panel never runs the CLI. Without a session, the user pastes a link from `t3 pair`.
  * - After a pairing, the panel waits until the page has a session, then opens the project page.
  * - Links outside the server origin open in the system browser (see [T3LinkPolicy]).
+ * - Pages of the server origin get the microphone, without a prompt, for the dictation of T3. Other pages and other
+ *   devices get nothing (see [T3MediaPermission]).
  * - The IDE colors go to the page at each page load, Look and Feel change and color scheme change (see [T3ThemeSync]).
  * - Copy and paste in the page use the IDE clipboard through the plugin (see [T3ClipboardBridge]). On Linux, the
  *   selection and the middle-click paste use the primary selection of the IDE.
@@ -218,6 +222,7 @@ internal class T3BrowserPanel(
         browser.jbCefClient.addLoadHandler(LoadHandler(), browser.cefBrowser)
         browser.jbCefClient.addRequestHandler(LinkHandler(), browser.cefBrowser)
         browser.jbCefClient.addLifeSpanHandler(PopupHandler(), browser.cefBrowser)
+        browser.jbCefClient.addPermissionHandler(MediaHandler(), browser.cefBrowser)
         // JBCefBrowser gives the focus to Chromium only on a Swing focus change. When the browser component keeps the
         // Swing focus but Chromium lost it (or never got it), a click does not change the Swing focus: no caret.
         browser.cefBrowser.uiComponent.addMouseListener(object : MouseAdapter() {
@@ -793,6 +798,21 @@ internal class T3BrowserPanel(
         override fun onBeforePopup(cefBrowser: CefBrowser, frame: CefFrame, targetUrl: String?, targetFrameName: String?): Boolean {
             val url = targetUrl ?: return true
             return handleLink(T3LinkPolicy.forPopup(origin, url), url)
+        }
+    }
+
+    /** Requests of the page for the microphone or the camera (see [T3MediaPermission]). Runs on a CEF thread. */
+    private inner class MediaHandler : CefPermissionHandler {
+        override fun onRequestMediaAccessPermission(
+            cefBrowser: CefBrowser,
+            frame: CefFrame,
+            requestingUrl: String?,
+            requestedPermissions: Int,
+            callback: CefMediaAccessCallback,
+        ): Boolean {
+            val granted = if (disposed) T3MediaPermission.NONE else T3MediaPermission.granted(origin, requestingUrl, requestedPermissions)
+            if (granted == T3MediaPermission.NONE) callback.Cancel() else callback.Continue(granted)
+            return true
         }
     }
 

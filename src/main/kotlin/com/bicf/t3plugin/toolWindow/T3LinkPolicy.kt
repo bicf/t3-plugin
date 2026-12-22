@@ -35,6 +35,12 @@ internal object T3LinkPolicy {
         else -> action
     }
 
+    /** True when [url] is an http(s) URL of [origin]. */
+    fun isServerOrigin(url: String, origin: String): Boolean {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return false
+        return isHttp(url) && uri.host != null && sameOrigin(uri, origin)
+    }
+
     private fun isHttp(url: String): Boolean =
         runCatching { URI(url).scheme?.lowercase() }.getOrNull().let { it == "http" || it == "https" }
 
