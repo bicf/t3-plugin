@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-23
+
 ### Fixed
 
 - The dictation of T3 works in the IDE. The T3 pages in the IDE get the microphone, without a prompt, when the page is on the origin of the T3 server. Before, the browser of the IDE refused the microphone. Other pages, the camera and the screen capture get nothing.
@@ -105,7 +107,8 @@
 - The message box of the user has no plugin buttons: they never cover the text.
 - The hover styles of T3 work in the IDE browser. Before, the browser reported no mouse, so the action row under a message of the user showed only with the focus in the message, and rows and buttons had no hover color. The `matchMedia` of the page gives the same answer, so T3 reports a hover device to its tool views.
 
-[Unreleased]: https://github.com/bicf/t3-plugin/compare/0.3.6...HEAD
+[Unreleased]: https://github.com/bicf/t3-plugin/compare/0.3.8...HEAD
+[0.3.8]: https://github.com/bicf/t3-plugin/compare/0.3.6...0.3.8
 [0.3.6]: https://github.com/bicf/t3-plugin/compare/0.3.5...0.3.6
 [0.3.5]: https://github.com/bicf/t3-plugin/compare/0.3.4...0.3.5
 [0.3.4]: https://github.com/bicf/t3-plugin/compare/0.3.3...0.3.4
